@@ -1,0 +1,34 @@
+[package]
+name = "daisyloop"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+iceberg = "0.10.1"
+iceberg-catalog-sql = "0.10.1"
+arrow-array = "58"
+arrow-schema = "58"
+arrow-ipc = "58"
+arrow-ord = "58"
+arrow-select = "58"
+arrow-cast = "58"
+parquet = "58"
+sqlx = { version = "0.8", default-features = false, features = ["any", "sqlite", "runtime-tokio"] }
+tokio = { version = "1", features = ["rt-multi-thread", "time"] }
+hidapi = "2"
+nvml-wrapper = "0.13"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+crc32fast = "1"
+model_infer = { path = "tools/model_infer" }
+log = "0.4"
+simplelog = "0.12"
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_Security", "Win32_Security_Authorization", "Win32_System_JobObjects", "Win32_System_Pipes", "Win32_Storage_FileSystem", "Win32_System_IO"] }
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 16
+strip = true

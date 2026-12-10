@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>daisyloop</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="heat.css">
+</head>
+<body class="stale">
+<div class="alarm-edge"></div>
+<header class="top">
+  <div class="brand"><span class="mark"></span><span>daisyloop</span></div>
+  <nav class="index" aria-label="Abschnitte">
+    <a href="#hero" class="on">Übersicht</a>
+    <a href="#history">Verlauf</a>
+    <a href="#controls">Regelung</a>
+    <a href="#sensors">Sensoren</a>
+  </nav>
+  <div id="status" class="status"><i></i><span>Verbinde …</span></div>
+</header>
+<div id="alarm-bar" class="alarm-bar" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<main>
+  <section id="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Wassertemperatur</p>
+      <div class="water"><span id="water-v">–</span><span class="deg">°C</span></div>
+      <p id="water-trend" class="trend">&nbsp;</p>
+      <div class="lim-bar" id="lim-bar"><div class="lb-track" id="lb-track"><i class="lb-now" id="lb-now"></i></div><div class="lb-ticks" id="lb-ticks"></div><p class="lb-legend" id="lb-legend"></p></div>
+      <div class="forecast" id="hero-pred">
+        <div class="fc-head"><span id="pred-title">Prognose</span><em id="pred-tag"></em></div>
+        <div class="fc-grid">
+          <div><span class="k">Wasser</span><b id="pred-water">–</b><small id="pred-water-lim"></small><small id="pred-corr" title="Online-Korrektur der Prognose: Versatz in K und Skala der Lüfter-/Pumpen-Antwort je Horizont, aus dem Vergleich früherer Prognosen mit dem gemessenen Wasser"></small></div>
+        </div>
+        <div class="fc-modes" id="hero-modes"></div>
+      </div>
+      <div id="alarm-pill" class="pill ok">Alle Werte im Rahmen</div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="loop"></canvas>
+      <div class="node chip-node" id="n-cpu" style="left:36%;top:17%">
+        <span class="lbl">CPU</span>
+        <span class="big"><span id="cpu-t">–</span><small>°C</small></span>
+        <span class="sub"><span id="cpu-p">–</span> W</span>
+        <span class="age" id="cpu-age"></span>
+      </div>
+      <div class="node chip-node" id="n-gpu" style="left:66%;top:17%">
+        <span class="lbl">GPU</span>
+        <span class="big"><span id="gpu-t">–</span><small>°C</small></span>
+        <span class="sub"><span id="gpu-p">–</span> W</span>
+        <span class="age" id="gpu-age"></span>
+      </div>
+      <div class="node plain" id="n-pump" style="left:27%;top:47%">
+        <span class="lbl">Pumpe</span>
+        <span class="big"><span id="pump-rpm">–</span><small>U/min</small></span>
+        <span class="sub"><span id="pump-duty">–</span> % Duty · Boden <span id="pump-floor">15</span> %</span>
+        <span class="sub tgt">Soll <span id="pump-target">–</span> U/min</span>
+        <span class="age" id="pump-age"></span>
+      </div>
+      <div class="node plain" id="n-fan" style="left:50%;top:56%">
+        <span class="lbl">3 × 360 · 9 Lüfter</span>
+        <span class="big"><span id="fan-rpm">–</span><small>U/min</small></span>
+        <span class="sub"><span id="fan-duty">–</span> % Duty</span>
+        <span class="sub tgt">Soll <span id="fan-target">–</span> U/min</span>
+        <span class="age" id="fan-age"></span>
+      </div>
+    </div>
+    <a class="cue" href="#history" aria-label="Weiter"><span></span></a>
+  </section>
+  <section id="history">
+    <div class="gm-head">
+      <h2>Verlauf</h2>
+      <div class="gm-actions">
+        <button id="gm-reset" class="ghost" title="Min und Max dieser Spielsitzung zurücksetzen">Min/Max zurücksetzen</button>
+        <button id="gm-lanes" class="ghost" aria-expanded="false">Diagramme <b id="gm-count"></b></button>
+      </div>
+    </div>
+    <div id="gm-strip" class="gm-strip"></div>
+    <div id="gm-cols" class="gm-cols"></div>
+    <div id="lane-panel" class="lane-panel" hidden>
+      <div class="block-head">
+        <h2>Diagramme</h2>
+        <div class="seg" id="range"><i></i><button data-r="1h">1 h</button><button data-r="1d">1 d</button><button data-r="1w">1 w</button></div>
+        <button id="lanes-close" class="ghost">Schließen</button>
+      </div>
+      <div id="chips" class="chips"></div>
+      <div id="lanes" class="lanes"></div>
+    </div>
+  </section>
+  <section id="controls" class="block">
+    <div class="block-head">
+      <h2>Regelung</h2>
+      <p>Das Modell berechnet je Kanal eine Drehzahl. Nur berechnet schreibt nichts, Aktiv setzt die Duty direkt.</p>
+      <div class="wt" role="group" aria-label="Wasser-Ziel"><span class="k">Wasser-Ziel</span><button id="wt-dn" aria-label="Wasser-Ziel senken">−</button><b id="wt-v">–</b><button id="wt-up" aria-label="Wasser-Ziel erhöhen">+</button><small id="wt-now"></small></div>
+    </div>
+    <div id="model-line" class="model-line"></div>
+    <div id="ctl-list"></div>
+  </section>
+  <section id="sensors" class="block">
+    <div class="block-head">
+      <h2>Sensoren <small id="sensor-count"></small></h2>
+      <div class="search"><input id="search" type="search" placeholder="Sensor oder Hardware suchen" autocomplete="off" spellcheck="false"></div>
+      <div class="mini-actions"><button id="open-all">Alle öffnen</button><button id="close-all">Alle schließen</button></div>
+    </div>
+    <div id="groups"></div>
+  </section>
+  <footer>daisyloop</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
