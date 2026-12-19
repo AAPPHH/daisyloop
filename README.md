@@ -141,4 +141,4 @@ Retraining on another loop follows [docs/steptest.md](docs/steptest.md): record 
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](LICENSE). Third-party assets keep their own licenses, for example `ui/web/fonts/OFL.txt`.
+AGPL-3.0-or-later, see [LICENSE](LICENSE). Third-party assets keep their own licenses, for example `ui/web/fonts/OFL.txt`.
